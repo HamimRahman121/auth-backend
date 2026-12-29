@@ -1,29 +1,20 @@
 {
-  "name": "auth-system-backend",
-  "version": "1.0.0",
+  "name": "auth-monorepo",
   "private": true,
   "scripts": {
-    "dev": "nodemon",
-    "build": "tsc && tsc-alias",
-    "start": "node dist/server.js",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
-  },
-  "dependencies": {
-    "dotenv": "^16.4.7",
-    "drizzle-orm": "^0.45.4",
-    "express": "^5.0.1",
-    "pg": "^8.13.1",
-    "zod": "^4.1.12"
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^24.19.3",
-    "@types/pg": "^8.11.10",
-    "drizzle-kit": "^0.31.11",
-    "nodemon": "^3.1.9",
-    "tsc-alias": "^1.8.11",
-    "tsx": "^4.19.2",
-    "typescript": "5.9.2"
+    "prettier": "3.9.6",
+    "turbo": "^2.11.18",
+    "typescript": "7.1.2"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=24"
   }
 }

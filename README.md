@@ -1,98 +1,159 @@
-# Auth System Backend
+# Turborepo starter
 
-A practice backend for the Auth System feature (F1001). It uses Express 5, TypeScript, Drizzle, Postgres and Zod 4.
+This Turborepo starter is maintained by the Turborepo core team.
 
-The folders and entry files are in place. The feature itself is not built yet.
+## Using this example
 
-## Run it
+Run the following command:
 
-```bash
-cp .env.example .env
-docker compose -f docker-compose.dev.yml up -d postgres mailpit
-pnpm install
-pnpm dev
+```sh
+npx create-turbo@latest
 ```
 
-The server runs at `http://localhost:8000`. If `pnpm install` reports ignored build scripts, run `pnpm approve-builds`.
+## What's inside?
 
-To run everything in Docker instead: `docker compose -f docker-compose.dev.yml up --build`.
+This Turborepo includes the following packages/apps:
 
-| Service | Address |
-| --- | --- |
-| API | `http://localhost:8000` |
-| Postgres | `localhost:5433` (user, password and database are all `auth`) |
-| Mailpit (test inbox) | `http://localhost:8025`, SMTP on port `1025` |
+### Apps and Packages
 
-## Commands
+- `docs`: a [Next.js](https://nextjs.org/) app
+- `web`: another [Next.js](https://nextjs.org/) app
+- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
+- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
+- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Starts the server and restarts it on changes |
-| `pnpm build` | Checks types and builds into `dist/` |
-| `pnpm start` | Runs the built server |
-| `pnpm db:generate` | Creates a migration from the schema |
-| `pnpm db:migrate` | Applies migrations to your local database |
+Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
 
-## Folders
+### Utilities
 
-```
-src/
-  server.ts            starts and stops the server
-  routes.ts            mounts every module's routes
-  app/                 builds the Express app
-  config/              settings
-  constants/           fixed values and messages
-  db/schema/           tables, all exported from index.ts
-  middleware/          checks that run before a controller
-  utils/               small shared helpers
-  modules/<module>/features/<FeatureID>-<name>/
-    controllers/       request and response
-    services/          business rules
-    validations/       Zod schemas
-    tests/             integration/ and unit/
-    docs/              specs/, adrs/, supporting-docs/, release-notes/
-drizzle/               migrations
+This Turborepo has some additional tools already setup for you:
+
+- [TypeScript](https://www.typescriptlang.org/) for static type checking
+- [ESLint](https://eslint.org/) for code linting
+- [Prettier](https://prettier.io) for code formatting
+
+### Build
+
+To build all apps and packages, run the following command:
+
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+
+```sh
+cd my-turborepo
+turbo build
 ```
 
-Empty folders hold a `.gitkeep` file so that Git saves them. Delete it once the folder has a real file.
+Without global `turbo`, use your package manager:
 
-Database reads and writes go in a `repositories/` folder inside the feature. Add it with the first query.
-
-## Request flow
-
+```sh
+cd my-turborepo
+npx turbo build
+pnpm exec turbo build
+pnpm exec turbo build
 ```
-route -> middleware -> controller -> service -> repository -> database
+
+You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+
+```sh
+turbo build --filter=docs
 ```
 
-| Layer | Does | Does not |
-| --- | --- | --- |
-| Route | Connects a path to middleware and a controller | Hold any logic |
-| Controller | Validates input, calls one service, sends the response, sets cookies | Query the database or decide business rules |
-| Service | Applies business rules, sends email | Read `req` or `res`, or call another service |
-| Repository | Reads and writes the database | Throw user-facing errors or send email |
+Without global `turbo`:
 
-## Adding an endpoint
+```sh
+npx turbo build --filter=docs
+pnpm exec turbo build --filter=docs
+pnpm exec turbo build --filter=docs
+```
 
-1. Add or change the table in `src/db/schema/`, export it, then run `pnpm db:generate` and `pnpm db:migrate`.
-2. Add the database functions in the feature's `repositories/`.
-3. Add the Zod schema in the feature's `validations/`.
-4. Write one service and one controller for the endpoint.
-5. Add the route to the feature's route file, and mount it from `src/routes.ts`.
-6. Write tests in `tests/`, then run `pnpm build`.
+### Develop
 
-## Naming
+To develop all apps and packages, run the following command:
 
-| Thing | Rule | Example |
-| --- | --- | --- |
-| Files | kebab-case, action first, then the role | `sign-up.service.ts` |
-| Functions | camelCase, verb first | `signUpService`, `signUpController` |
-| Constants | SCREAMING_SNAKE_CASE | `SESSION_IDLE_MINUTES` |
-| Tables | `al_` prefix, snake_case | `al_users` |
-| Acceptance tests | Name starts with the check's ID | `F1001-AC-1 ...` |
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
 
-## Safety rules
+```sh
+cd my-turborepo
+turbo dev
+```
 
-- Never commit `.env`.
-- Store passwords, link tokens and session tokens only as hashes.
-- Never log a password, a token or a link.
-- Run migrations only against your local database.
+Without global `turbo`, use your package manager:
+
+```sh
+cd my-turborepo
+npx turbo dev
+pnpm exec turbo dev
+pnpm exec turbo dev
+```
+
+You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+
+```sh
+turbo dev --filter=web
+```
+
+Without global `turbo`:
+
+```sh
+npx turbo dev --filter=web
+pnpm exec turbo dev --filter=web
+pnpm exec turbo dev --filter=web
+```
+
+### Remote Caching
+
+> [!TIP]
+> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+
+Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+
+By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+
+```sh
+cd my-turborepo
+turbo login
+```
+
+Without global `turbo`, use your package manager:
+
+```sh
+cd my-turborepo
+npx turbo login
+pnpm exec turbo login
+pnpm exec turbo login
+```
+
+This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+
+Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+
+With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+
+```sh
+turbo link
+```
+
+Without global `turbo`:
+
+```sh
+npx turbo link
+pnpm exec turbo link
+pnpm exec turbo link
+```
+
+## Useful Links
+
+Learn more about the power of Turborepo:
+
+- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
+- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
+- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
+- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
+- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
+- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
