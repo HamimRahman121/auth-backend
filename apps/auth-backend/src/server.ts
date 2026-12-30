@@ -11,7 +11,7 @@ async function startServer(): Promise<void> {
 
     const { createApp } = await import("@/app/app");
     const { serverConfig } = await import("@/config/server");
-    const { pool } = await import("@/db/client");
+    const { pool } = await import("@/db/db");
 
     const server = createApp().listen(serverConfig.port, (error) => {
       if (error) {
