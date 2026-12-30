@@ -1,0 +1,35 @@
+{
+  "name": "@algonyx-platform/db",
+  "version": "0.1.0",
+  "description": "PostgreSQL pool and Drizzle setup with safe shutdown, transaction types and Postgres error helpers",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "check-types": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^24.19.3",
+    "@types/pg": "^8.11.10",
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.13.1",
+    "typescript": "5.9.2"
+  }
+}

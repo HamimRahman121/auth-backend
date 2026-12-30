@@ -1,0 +1,45 @@
+{
+  "name": "@algonyx-platform/express-core",
+  "version": "0.1.0",
+  "description": "Express 5 building blocks: base app, rate limiter, async handler, Zod validation, error and 404 handlers, HTTP server with graceful shutdown",
+  "private": true,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "check-types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@algonyx-platform/errors": "workspace:*",
+    "body-parser": "^2.4.0",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "helmet": "^8.1.0"
+  },
+  "peerDependencies": {
+    "express": "^5.0.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/body-parser": "^1.19.5",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.19.3",
+    "express": "^5.0.1",
+    "typescript": "5.9.2",
+    "zod": "^4.1.12"
+  }
+}

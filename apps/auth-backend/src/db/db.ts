@@ -1,11 +1,21 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import { Pool } from "pg";
+import { createDatabase } from "@algonyx-platform/db";
+import type { TransactionOf } from "@algonyx-platform/db";
 import * as schema from "@/db/schema";
 
-export const pool = new Pool({
+// Pool limits are the package defaults: 10 connections, idle ones closed after
+// 30 s, a connection attempt fails after 2 s.
+const database = createDatabase({
   connectionString: process.env.DATABASE_URL,
-  max: 10,
-  idleTimeoutMillis: 30_000,
-  connectionTimeoutMillis: 2_000,
+  schema,
 });
-export const db = drizzle(pool, { schema });
+
+export const db = database.db;
+
+/** An open transaction (`db.transaction((tx) => …)`'s `tx`). */
+export type DbTransaction = TransactionOf<typeof db>;
+
+/** The database or an open transaction, for code a transaction may call. */
+export type DbExecutor = typeof db | DbTransaction;
+
+/** Ends the pool, waiting for queries already running. */
+export const closeDbPool = database.closePool;

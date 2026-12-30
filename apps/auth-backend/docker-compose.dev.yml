@@ -1,16 +1,20 @@
 services:
   app-dev:
     build:
-      context: .
+      context: ../..
+      dockerfile: apps/auth-backend/Dockerfile
       target: dev
     ports:
       - "8000:8000"
     environment:
       - PORT=8000
       - DATABASE_URL=postgresql://auth:auth@postgres:5432/auth
+      - REDIS_URL=redis://redis:6379
+      - SMTP_HOST=mailpit
+      - SMTP_PORT=1025
     volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./src:/usr/src/app/apps/auth-backend/src
+      - ./drizzle:/usr/src/app/apps/auth-backend/drizzle
     depends_on:
       postgres:
         condition: service_healthy
@@ -29,6 +33,12 @@ services:
       test: ["CMD-SHELL", "pg_isready -U auth"]
       interval: 5s
       retries: 10
+
+  # Rate limit counters.
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:6380:6379"
 
   # Catches every email the app sends; read them on http://localhost:8025.
   mailpit:
