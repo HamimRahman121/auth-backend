@@ -5,6 +5,11 @@ const environmentSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(8000),
   DATABASE_URL: z.url(),
+  REDIS_URL: z.url().default("redis://localhost:6380"),
+  ALLOWED_ORIGIN: z.url().default("http://localhost:3002"),
+  SMTP_HOST: z.string().min(1).default("localhost"),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  EMAIL_FROM: z.string().min(1).default("no-reply@auth.local"),
 });
 
 /** Stops the start-up with a clear message when a variable is missing or wrong. */

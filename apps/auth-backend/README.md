@@ -2,32 +2,35 @@
 
 A practice backend for the Auth System feature (F1001). It uses Express 5, TypeScript, Drizzle, Postgres and Zod 4.
 
-The folders and entry files are in place. The feature itself is not built yet.
+The structure, the database tables and the shared packages are in place. The endpoints are not built yet.
 
 ## Run it
 
 ```bash
 cp .env.example .env
-docker compose -f docker-compose.dev.yml up -d postgres mailpit
+docker compose -f docker-compose.dev.yml up -d postgres redis mailpit
 pnpm install
-pnpm dev
+pnpm db:migrate
+pnpm -w dev:backend
 ```
 
 The server runs at `http://localhost:8000`. If `pnpm install` reports ignored build scripts, run `pnpm approve-builds`.
 
-To run everything in Docker instead: `docker compose -f docker-compose.dev.yml up --build`.
+To run everything in Docker instead: `docker compose -f docker-compose.dev.yml up --build`. Source changes reload; after changing a package or a dependency, run it with `--build` again.
 
 | Service | Address |
 | --- | --- |
 | API | `http://localhost:8000` |
 | Postgres | `localhost:5433` (user, password and database are all `auth`) |
+| Redis (rate limit counters) | `localhost:6380` |
 | Mailpit (test inbox) | `http://localhost:8025`, SMTP on port `1025` |
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `pnpm dev` | Starts the server and restarts it on changes |
+| `pnpm -w dev:backend` | Builds the packages, then starts the server and restarts it on changes |
+| `pnpm dev` | The server only; the packages must be built already |
 | `pnpm build` | Checks types and builds into `dist/` |
 | `pnpm start` | Runs the built server |
 | `pnpm db:generate` | Creates a migration from the schema |
@@ -37,26 +40,40 @@ To run everything in Docker instead: `docker compose -f docker-compose.dev.yml u
 
 ```
 src/
-  server.ts            starts and stops the server
+  server.ts            starts the server
   routes.ts            mounts every module's routes
   app/                 builds the Express app
   config/              settings
-  constants/           fixed values and messages
-  db/schema/           tables, all exported from index.ts
+  db/schema/<owner>/   tables, all exported from schema/index.ts
+  infrastructure/      email sender, logger
   middleware/          checks that run before a controller
-  utils/               small shared helpers
+  utils/               environment check and other small helpers
   modules/<module>/features/<FeatureID>-<name>/
     controllers/       request and response
     services/          business rules
+    repositories/      database reads and writes
     validations/       Zod schemas
     tests/             integration/ and unit/
     docs/              specs/, adrs/, supporting-docs/, release-notes/
 drizzle/               migrations
 ```
 
-Empty folders hold a `.gitkeep` file so that Git saves them. Delete it once the folder has a real file.
+Create a folder only when it gets its first file.
 
-Database reads and writes go in a `repositories/` folder inside the feature. Add it with the first query.
+## Shared packages
+
+Code with no feature rules in it lives in `packages/`, as in the main monorepo.
+
+| Package (`@algonyx-platform/…`) | Holds |
+| --- | --- |
+| `auth` | Password hashing, random tokens and their hashes, origin check |
+| `db` | Database pool, transaction types, Postgres error helpers |
+| `email` | SMTP sender and an in-memory sender for tests |
+| `errors` | `createError` and error classification |
+| `express-core` | Base app, `asyncHandler`, `validateZodSchema`, error and 404 handlers, server shutdown |
+| `logger` | Logger |
+
+`hashPassword` and `verifyPassword` also take a pepper (a secret key kept outside the database). Add it to the environment with the sign-up feature.
 
 ## Request flow
 
