@@ -8,7 +8,7 @@ const trustedOrigins = buildTrustedOrigins([serverConfig.allowedOrigin], { https
 
 /**
  * Refuses a state-changing request that does not come from our own site
- * (F1001-FR-2). An Origin check only: the TDD needs no CSRF token.
+ * (F1001-FR-2). An Origin check only: `requireSession` checks the CSRF token.
  */
 export function csrfProtection(req: Request, _res: Response, next: NextFunction): void {
   if (SAFE_METHODS.includes(req.method)) {

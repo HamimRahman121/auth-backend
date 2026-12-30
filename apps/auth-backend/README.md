@@ -53,6 +53,7 @@ src/
     services/          business rules
     repositories/      database reads and writes
     validations/       Zod schemas
+    utils/             small helpers of the feature, such as cookies
     tests/             integration/ and unit/
     docs/              specs/, adrs/, supporting-docs/, release-notes/
 drizzle/               migrations
