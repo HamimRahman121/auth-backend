@@ -1,16 +1,17 @@
 services:
   app-dev:
     build:
-      context: .
+      context: ../..
+      dockerfile: apps/auth-backend/Dockerfile
       target: dev
     ports:
       - "8000:8000"
     environment:
       - PORT=8000
       - DATABASE_URL=postgresql://auth:auth@postgres:5432/auth
+      - ALLOWED_ORIGIN=http://localhost:3002
     volumes:
-      - .:/usr/src/app
-      - /usr/src/app/node_modules
+      - ./src:/repo/apps/auth-backend/src
     depends_on:
       postgres:
         condition: service_healthy

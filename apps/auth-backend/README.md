@@ -33,6 +33,16 @@ To run everything in Docker instead: `docker compose -f docker-compose.dev.yml u
 | `pnpm db:generate` | Creates a migration from the schema |
 | `pnpm db:migrate` | Applies migrations to your local database |
 
+## Shared package
+
+Schemas and types that the frontend also needs live in `packages/schemas-types` and are imported from `@repo/schemas-types`. Build it once after cloning, and again after each change to it:
+
+```bash
+pnpm --filter @repo/schemas-types build
+```
+
+From the repo root, `pnpm dev` and `pnpm build` do this for you.
+
 ## Folders
 
 ```
@@ -43,7 +53,8 @@ src/
   config/              settings
   constants/           fixed values and messages
   db/schema/           tables, all exported from index.ts
-  middleware/          checks that run before a controller
+  errors/              the AppError class and safe error logging
+  middleware/          checks that run before a controller, and the error handler
   utils/               small shared helpers
   modules/<module>/features/<FeatureID>-<name>/
     controllers/       request and response

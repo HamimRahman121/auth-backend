@@ -11,6 +11,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@repo/schemas-types": "workspace:*",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.4",
     "express": "^5.0.1",
