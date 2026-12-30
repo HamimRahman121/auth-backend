@@ -1,2 +1,3 @@
-// Export every table from here; drizzle.config.ts reads this file.
-export {};
+export * from "./users";
+export * from "./auth-tokens";
+export * from "./sessions";

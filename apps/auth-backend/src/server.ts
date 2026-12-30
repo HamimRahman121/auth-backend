@@ -11,6 +11,7 @@ async function startServer(): Promise<void> {
 
     const { createApp } = await import("@/app/app");
     const { serverConfig } = await import("@/config/server");
+    const { pool } = await import("@/db/client");
 
     const server = createApp().listen(serverConfig.port, (error) => {
       if (error) {
@@ -20,9 +21,11 @@ async function startServer(): Promise<void> {
       console.log(`Server is running at http://localhost:${serverConfig.port}`);
     });
 
-    // Finish the requests in progress, then exit. Close the database here once it is added.
+    // Finish the requests in progress, close the database, then exit.
     const shutdown = () => {
-      server.close(() => process.exit(0));
+      server.close(() => {
+        void pool.end().finally(() => process.exit(0));
+      });
       setTimeout(() => server.closeAllConnections(), SHUTDOWN_CLOSE_ALL_CONNECTIONS_MS).unref();
       setTimeout(() => process.exit(1), SHUTDOWN_FORCE_EXIT_MS).unref();
     };
