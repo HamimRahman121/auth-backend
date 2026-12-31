@@ -45,15 +45,16 @@ src/
   app/                 builds the Express app
   config/              settings
   db/schema/<owner>/   tables, all exported from schema/index.ts
+  domain/<owner>/      database code shared by features: *.queries.ts reads, *.commands.ts writes
   infrastructure/      email sender, logger
   middleware/          checks that run before a controller
-  utils/               environment check and other small helpers
+  utils/               app-wide helpers, such as session cookies
   modules/<module>/features/<FeatureID>-<name>/
     controllers/       request and response
     services/          business rules
     repositories/      database reads and writes
     validations/       Zod schemas
-    utils/             small helpers of the feature, such as cookies
+    utils/             small helpers of the feature, such as links and emails
     tests/             integration/ and unit/
     docs/              specs/, adrs/, supporting-docs/, release-notes/
 drizzle/               migrations

@@ -1,5 +1,5 @@
+import type { StartSessionServiceDataType } from "@algonyx-platform/schemas-types/types";
 import type { CookieOptions, Request, Response } from "express";
-import type { SessionTokens } from "../services/session.service";
 
 const SESSION_COOKIE = "__Host-sid";
 const CSRF_COOKIE = "__Host-csrf";
@@ -21,7 +21,10 @@ export function setSessionCookie(res: Response, sessionToken: string): void {
 }
 
 /** For sign-in: sets both cookies. */
-export function setAuthCookies(res: Response, { sessionToken, csrfToken }: SessionTokens): void {
+export function setAuthCookies(
+  res: Response,
+  { sessionToken, csrfToken }: StartSessionServiceDataType,
+): void {
   setSessionCookie(res, sessionToken);
   res.cookie(CSRF_COOKIE, csrfToken, CSRF_OPTIONS);
 }

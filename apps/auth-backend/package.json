@@ -18,6 +18,7 @@
     "@algonyx-platform/express-core": "workspace:*",
     "@algonyx-platform/logger": "workspace:*",
     "@algonyx-platform/redis": "workspace:*",
+    "@algonyx-platform/schemas-types": "workspace:*",
     "dotenv": "^16.4.7",
     "drizzle-orm": "^0.45.4",
     "express": "^5.0.1",

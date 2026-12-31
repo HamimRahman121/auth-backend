@@ -1,0 +1,29 @@
+{
+  "name": "@algonyx-platform/schemas-types",
+  "version": "0.1.0",
+  "description": "Types shared by the endpoints: request, service data and response",
+  "private": true,
+  "exports": {
+    "./types": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/types/index.js"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "types": ["./dist/types/index.d.ts"]
+    }
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "check-types": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "@types/node": "^24.19.3",
+    "typescript": "5.9.2"
+  }
+}
