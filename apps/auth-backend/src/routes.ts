@@ -1,5 +1,6 @@
 import type { Express } from "express";
+import { authRoutesV1 } from "@/modules/auth/features/F1001-auth-system/routes/auth.routes";
 
-export const registerRoutes = (_app: Express) => {
-  // Mount module routes here, for example: _app.use("/api/auth/v1", authRoutesV1);
+export const registerRoutes = (app: Express) => {
+  app.use("/api/auth/v1", authRoutesV1);
 };

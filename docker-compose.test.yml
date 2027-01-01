@@ -1,0 +1,25 @@
+# The database and mailbox of the automated tests. Nothing is kept after `pnpm test:down`.
+name: auth-test
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=auth
+      - POSTGRES_PASSWORD=auth
+      - POSTGRES_DB=auth_test
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the first-start setup server listens on the socket only.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U auth -d auth_test"]
+      interval: 1s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:51025:1025"
+      - "127.0.0.1:58025:8025"

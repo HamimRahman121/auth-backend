@@ -2,7 +2,7 @@
 
 A practice backend for the Auth System feature (F1001). It uses Express 5, TypeScript, Drizzle, Postgres and Zod 4.
 
-The structure, the database tables and the shared packages are in place. The endpoints are not built yet.
+The structure, the database tables and the shared packages are in place. The endpoints for sign-up and email confirmation are built (US-1).
 
 ## Run it
 
@@ -25,6 +25,18 @@ To run everything in Docker instead: `docker compose -f docker-compose.dev.yml u
 | Redis (rate limit counters) | `localhost:6380` |
 | Mailpit (test inbox) | `http://localhost:8025`, SMTP on port `1025` |
 
+### Send real emails
+
+Locally Mailpit catches every email, so nothing reaches a real inbox. To send real ones through Gmail, make an [app password](https://myaccount.google.com/apppasswords) and change these lines in `.env`:
+
+```bash
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=you@gmail.com
+SMTP_PASSWORD=your-app-password
+EMAIL_FROM=you@gmail.com
+```
+
 ## Commands
 
 | Command | What it does |
@@ -45,17 +57,17 @@ src/
   app/                 builds the Express app
   config/              settings
   db/schema/<owner>/   tables, all exported from schema/index.ts
-  domain/<owner>/      database code shared by features: *.queries.ts reads, *.commands.ts writes
+  domain/<table>/      database code shared by features: *.queries.ts reads, *.commands.ts writes
   infrastructure/      email sender, logger
   middleware/          checks that run before a controller
   utils/               app-wide helpers, such as session cookies
   modules/<module>/features/<FeatureID>-<name>/
+    routes/            paths with their middleware and controller
     controllers/       request and response
     services/          business rules
     repositories/      database reads and writes
-    validations/       Zod schemas
     utils/             small helpers of the feature, such as links and emails
-    tests/             integration/ and unit/
+    tests/             integration/ and api/
     docs/              specs/, adrs/, supporting-docs/, release-notes/
 drizzle/               migrations
 ```
@@ -74,8 +86,9 @@ Code with no feature rules in it lives in `packages/`, as in the main monorepo.
 | `errors` | `createError` and error classification |
 | `express-core` | Base app, `asyncHandler`, `validateZodSchema`, error and 404 handlers, server shutdown |
 | `logger` | Logger |
+| `schemas-types` | Zod schemas and types of the database tables (`/tables`) and the endpoints (`/types`) |
 
-`hashPassword` and `verifyPassword` also take a pepper (a secret key kept outside the database). Add it to the environment with the sign-up feature.
+`hashPassword` and `verifyPassword` also take a pepper: a secret key kept outside the database, in `PASSWORD_PEPPER`. Make one with `openssl rand -base64 32`. Never change it once passwords are saved.
 
 ## Request flow
 
@@ -92,12 +105,12 @@ route -> middleware -> controller -> service -> repository -> database
 
 ## Adding an endpoint
 
-1. Add or change the table in `src/db/schema/`, export it, then run `pnpm db:generate` and `pnpm db:migrate`.
-2. Add the database functions in the feature's `repositories/`.
-3. Add the Zod schema in the feature's `validations/`.
+1. Add or change the table in `src/db/schema/`, export it, make the same change in `packages/schemas-types/src/tables/`, then run `pnpm db:generate` and `pnpm db:migrate`.
+2. Add the database functions: in `src/domain/<table>/` when features share them, otherwise in the feature's `repositories/`.
+3. Add the endpoint's Zod schemas and types in `packages/schemas-types/src/types/`.
 4. Write one service and one controller for the endpoint.
 5. Add the route to the feature's route file, and mount it from `src/routes.ts`.
-6. Write tests in `tests/`, then run `pnpm build`.
+6. Write tests in `tests/`, then run `pnpm -w test:setup` and `pnpm -w test`.
 
 ## Naming
 
@@ -107,7 +120,7 @@ route -> middleware -> controller -> service -> repository -> database
 | Functions | camelCase, verb first | `signUpService`, `signUpController` |
 | Constants | SCREAMING_SNAKE_CASE | `SESSION_IDLE_MINUTES` |
 | Tables | `al_` prefix, snake_case | `al_users` |
-| Acceptance tests | Name starts with the check's ID | `F1001-AC-1 ...` |
+| Tests | Test case ID, then the AC | `F1001-TC-1101 (F1001-AC-3): ...` |
 
 ## Safety rules
 

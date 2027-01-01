@@ -4,11 +4,12 @@
   "private": true,
   "scripts": {
     "dev": "nodemon",
-    "build": "tsc && tsc-alias",
+    "build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "start": "node dist/server.js",
     "check-types": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:test": "node --env-file=../../.env.test node_modules/drizzle-kit/bin.cjs migrate"
   },
   "dependencies": {
     "@algonyx-platform/auth": "workspace:*",

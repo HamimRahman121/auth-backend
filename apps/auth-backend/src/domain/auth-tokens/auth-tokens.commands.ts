@@ -29,3 +29,15 @@ export async function replaceAuthToken(
     expiresAt: sql`now() + make_interval(mins => ${CONFIRMATION_LINK_MINUTES})`,
   });
 }
+
+/** Marks a link as used. Returns false when it was used or replaced in the meantime. */
+export async function markLinkUsed(tx: DbTransaction, linkId: string): Promise<boolean> {
+  const rows = await tx
+    .update(authTokens)
+    .set({ usedAt: sql`now()` })
+    .where(
+      and(eq(authTokens.id, linkId), isNull(authTokens.usedAt), isNull(authTokens.invalidatedAt)),
+    )
+    .returning({ id: authTokens.id });
+  return rows.length === 1;
+}

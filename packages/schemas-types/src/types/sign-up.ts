@@ -1,0 +1,62 @@
+import { z } from "zod";
+
+const NAME_REQUIRED = "Please enter your name.";
+const EMAIL_INVALID = "Invalid email address.";
+const PASSWORD_WEAK = "Password doesn't meet requirements.";
+const PASSWORDS_DIFFER = "Passwords don't match.";
+
+/** Text input: `message` when it is missing, "Invalid request." for a wrong type. */
+const text = (message: string) =>
+  z.string({ error: (issue) => (issue.input === undefined ? message : "Invalid request.") });
+
+/** The four password rules. The Sign-up page shows a tick for each one. */
+export const passwordRules = {
+  length: (password: string) => password.length >= 8,
+  lowercase: (password: string) => /\p{Ll}/u.test(password),
+  uppercase: (password: string) => /\p{Lu}/u.test(password),
+  number: (password: string) => /\d/.test(password),
+};
+
+export const emailSchema = text(EMAIL_INVALID)
+  .normalize()
+  .trim()
+  .toLowerCase()
+  .max(254, EMAIL_INVALID)
+  .pipe(z.email(EMAIL_INVALID))
+  .refine((email) => email.lastIndexOf("@") <= 64, EMAIL_INVALID);
+
+export const signUpQuerySchema = z
+  .strictObject(
+    {
+      name: text(NAME_REQUIRED)
+        .trim()
+        .min(1, NAME_REQUIRED)
+        .max(100, "Name must be 100 characters or less."),
+      email: emailSchema,
+      password: text(PASSWORD_WEAK)
+        .max(128, PASSWORD_WEAK)
+        .refine(
+          (password) => Object.values(passwordRules).every((rule) => rule(password)),
+          PASSWORD_WEAK,
+        ),
+      confirmPassword: text(PASSWORDS_DIFFER),
+    },
+    "Invalid request.",
+  )
+  .refine((input) => input.password === input.confirmPassword, {
+    path: ["confirmPassword"],
+    error: PASSWORDS_DIFFER,
+    // Also run when another field is wrong, so all errors show at once.
+    when: ({ value }) => typeof value === "object" && value !== null,
+  });
+export type SignUpQuerySchemaType = z.infer<typeof signUpQuerySchema>;
+
+export const signUpResponseSchema = z.strictObject({
+  success: z.literal(true),
+  message: z.string(),
+  data: z.strictObject({ email: z.string(), expiresInMinutes: z.number() }),
+});
+export type SignUpResponseType = z.infer<typeof signUpResponseSchema>;
+
+/** What `signUpService` returns to the controller. */
+export type SignUpServiceDataType = SignUpResponseType["data"];

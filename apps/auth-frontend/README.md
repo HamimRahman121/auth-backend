@@ -13,6 +13,8 @@ pnpm --filter auth-system-frontend dev
 
 Open http://localhost:3002. The home page opens Sign in.
 
+The backend must run too. Its address is `http://localhost:8000`; set `NEXT_PUBLIC_API_URL` to change it.
+
 ## Structure
 
 | Folder | What goes in it |
@@ -21,7 +23,9 @@ Open http://localhost:3002. The home page opens Sign in.
 | `modules/auth/` | All code for the auth feature |
 | `shared/` | Code that two or more features use |
 | `providers/` | App-wide wrappers |
-| `contracts/` | Request rules, matching the backend |
+| `e2e/` | Browser tests and their Page Objects ([how to run](../../README.md#tests)) |
+
+The request and response rules come from `packages/schemas-types`, which the backend uses too.
 
 Each layer calls only the next one:
 

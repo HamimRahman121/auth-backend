@@ -7,8 +7,8 @@ import {
   SESSION_RENEW_MINUTES,
 } from "@/constants/session";
 import { db } from "@/db/db";
-import { updateSession } from "@/domain/users/sessions.commands";
-import { findSessionForUpdate } from "@/domain/users/sessions.queries";
+import { updateSession } from "@/domain/sessions/sessions.commands";
+import { findSessionForUpdate } from "@/domain/sessions/sessions.queries";
 import { createError } from "@/middleware/error.middleware";
 import {
   clearAuthCookies,
