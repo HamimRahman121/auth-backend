@@ -36,6 +36,7 @@ COPY --from=builder /usr/src/app/packages/errors/dist ./packages/errors/dist
 COPY --from=builder /usr/src/app/packages/express-core/dist ./packages/express-core/dist
 COPY --from=builder /usr/src/app/packages/logger/dist ./packages/logger/dist
 COPY --from=builder /usr/src/app/packages/redis/dist ./packages/redis/dist
+COPY --from=builder /usr/src/app/packages/schemas-types/dist ./packages/schemas-types/dist
 COPY --from=builder /usr/src/app/apps/auth-backend/dist ./apps/auth-backend/dist
 WORKDIR /usr/src/app/apps/auth-backend
 ENV NODE_ENV=production
