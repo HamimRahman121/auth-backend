@@ -4,14 +4,19 @@
   "scripts": {
     "build": "turbo run build",
     "build:packages": "turbo run build --filter='./packages/*'",
-    "dev": "turbo run dev",
+    "dev": "turbo run dev --concurrency=20",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types",
     "dev:backend": "turbo run dev --filter=auth-system-backend",
-    "dev:frontend": "turbo run dev --filter=auth-system-frontend"
+    "dev:frontend": "turbo run dev --filter=auth-system-frontend",
+    "test:setup": "docker compose -f docker-compose.test.yml up -d --wait && pnpm --filter auth-system-backend db:migrate:test && NEXT_PUBLIC_API_URL=http://localhost:8100 turbo run build",
+    "test": "playwright test",
+    "test:down": "docker compose -f docker-compose.test.yml down"
   },
   "devDependencies": {
+    "@algonyx-platform/auth": "workspace:*",
+    "@playwright/test": "^1.57.0",
     "prettier": "3.9.6",
     "turbo": "^2.11.18",
     "typescript": "7.1.2"

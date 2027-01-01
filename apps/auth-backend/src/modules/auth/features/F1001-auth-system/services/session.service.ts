@@ -1,7 +1,7 @@
 import { generateToken, hashToken } from "@algonyx-platform/auth";
 import type { StartSessionServiceDataType } from "@algonyx-platform/schemas-types/types";
 import { SESSION_MAX_HOURS } from "@/constants/session";
-import { insertSession, revokeSession } from "@/domain/users/sessions.commands";
+import { insertSession, revokeSession } from "@/domain/sessions/sessions.commands";
 
 // `now` is a parameter only so that tests can move the clock.
 

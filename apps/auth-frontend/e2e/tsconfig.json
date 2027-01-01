@@ -1,0 +1,17 @@
+{
+  "extends": "@repo/typescript-config/base.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"],
+    "paths": {
+      "@tests/*": ["../../../tests/*"],
+      // The shared test helpers use the backend's database code, which imports with "@/".
+      "@/*": ["../../auth-backend/src/*"]
+    }
+  },
+  "include": ["**/*.ts", "../../../playwright.config.ts"]
+}

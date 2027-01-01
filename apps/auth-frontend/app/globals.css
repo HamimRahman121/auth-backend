@@ -1,12 +1,16 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --danger: #b3261e;
+  --success: #1b6e3c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --danger: #ff8a80;
+    --success: #7bd88f;
   }
 }
 

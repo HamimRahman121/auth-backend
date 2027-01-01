@@ -1,5 +1,6 @@
 import { generateToken, hashToken } from "@algonyx-platform/auth";
 import { asyncHandler } from "@algonyx-platform/express-core";
+import type { User } from "@algonyx-platform/schemas-types/tables";
 import type { Request, Response } from "express";
 import {
   PREVIOUS_SESSION_ID_SECONDS,
@@ -7,8 +8,8 @@ import {
   SESSION_RENEW_MINUTES,
 } from "@/constants/session";
 import { db } from "@/db/db";
-import { updateSession } from "@/domain/users/sessions.commands";
-import { findSessionForUpdate } from "@/domain/users/sessions.queries";
+import { updateSession } from "@/domain/sessions/sessions.commands";
+import { findSessionForUpdate } from "@/domain/sessions/sessions.queries";
 import { createError } from "@/middleware/error.middleware";
 import {
   clearAuthCookies,
@@ -22,7 +23,7 @@ const SAFE_METHODS = ["GET", "HEAD", "OPTIONS"];
 export interface ActiveSession {
   id: string;
   csrfTokenHash: string;
-  user: { id: string; name: string; email: string; status: "Pending" | "Active" };
+  user: Pick<User, "id" | "name" | "email" | "status">;
 }
 
 /**
