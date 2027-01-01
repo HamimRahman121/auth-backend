@@ -109,7 +109,7 @@ route -> middleware -> controller -> service -> repository -> database
 2. Add the database functions: in `src/domain/<table>/` when features share them, otherwise in the feature's `repositories/`.
 3. Add the endpoint's Zod schemas and types in `packages/schemas-types/src/types/`.
 4. Write one service and one controller for the endpoint.
-5. Add the route to the feature's route file, and mount it from `src/routes.ts`.
+5. Add the route to the feature's route file, and mount it from `src/routes.ts`. A POST route starts with `csrfProtection`; a GET route does not need it.
 6. Write tests in `tests/`, then run `pnpm -w test:setup` and `pnpm -w test`.
 
 ## Naming

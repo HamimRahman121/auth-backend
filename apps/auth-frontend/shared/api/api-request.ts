@@ -1,3 +1,4 @@
+import type { BaseApiResponse } from "@algonyx-platform/schemas-types/types";
 import { API_URL, UNKNOWN_ERROR } from "@/shared/constants/api";
 
 export interface ApiFailure {
@@ -11,14 +12,14 @@ export interface ApiFailure {
 
 export type ApiResult<TData> = { ok: true; data: TData } | ApiFailure;
 
-interface ResponseSchema<TData> {
-  parse(body: unknown): { data: TData };
+interface DataSchema<TData> {
+  parse(data: unknown): TData;
 }
 
 /** Calls the backend and checks its answer. Never throws: a failure is a result too. */
 export async function apiRequest<TData>(
   path: string,
-  schema: ResponseSchema<TData>,
+  schema: DataSchema<TData>,
   init: { method: "GET" } | { method: "POST"; body: unknown },
 ): Promise<ApiResult<TData>> {
   try {
@@ -30,8 +31,8 @@ export async function apiRequest<TData>(
         body: JSON.stringify(init.body),
       }),
     });
-    const body = await response.json();
-    if (response.ok) return { ok: true, data: schema.parse(body).data };
+    const body: BaseApiResponse<unknown> = await response.json();
+    if (body.success) return { ok: true, data: schema.parse(body.data) };
 
     return {
       ok: false,

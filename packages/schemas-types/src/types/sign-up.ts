@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { userSchema } from "../tables/users";
+import type { BaseApiResponse } from "./base.types";
 
 const NAME_REQUIRED = "Please enter your name.";
 const EMAIL_INVALID = "Invalid email address.";
@@ -51,12 +53,11 @@ export const signUpQuerySchema = z
   });
 export type SignUpQuerySchemaType = z.infer<typeof signUpQuerySchema>;
 
-export const signUpResponseSchema = z.strictObject({
-  success: z.literal(true),
-  message: z.string(),
-  data: z.strictObject({ email: z.string(), expiresInMinutes: z.number() }),
-});
-export type SignUpResponseType = z.infer<typeof signUpResponseSchema>;
-
 /** What `signUpService` returns to the controller. */
-export type SignUpServiceDataType = SignUpResponseType["data"];
+export const signUpServiceDataSchema = z.strictObject({
+  email: userSchema.shape.email,
+  expiresInMinutes: z.number(),
+});
+export type SignUpServiceDataType = z.infer<typeof signUpServiceDataSchema>;
+
+export type SignUpResponseType = BaseApiResponse<SignUpServiceDataType>;
